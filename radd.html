@@ -316,5 +316,97 @@ document.addEventListener("DOMContentLoaded", () =&gt; {
 <!-- SnippetEnd: guUXzTNGA -->
 
     <!-- End of bodyEnd -->
+
+<!-- Start of video sound toggle -->
+<style>
+.evk-sound-btn{position:absolute;right:20px;bottom:20px;z-index:50;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;pointer-events:auto;transition:background .2s ease,transform .2s ease}
+.evk-sound-btn:hover{background:rgba(0,0,0,.7);transform:scale(1.06)}
+.evk-sound-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.evk-sound-btn svg{width:20px;height:20px;display:block}
+</style>
+<script>
+(function(){
+  var ICON_MUTED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  var ICON_SOUND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+  var buttons=new WeakMap();
+  var seen=new WeakSet();
+
+  // Skip the small logo videos in the navigation bars
+  function isProjectVideo(v){
+    if(v.closest('nav, .framer-mrfldl, .framer-19yyq3t, .framer-5azdbz')) return false;
+    var r=v.getBoundingClientRect();
+    if(r.width && r.width<150) return false;
+    return true;
+  }
+
+  function render(btn,v){
+    btn.innerHTML=v.muted?ICON_MUTED:ICON_SOUND;
+    var label=v.muted?'Unmute video':'Mute video';
+    btn.setAttribute('aria-label',label);
+    btn.title=label;
+  }
+
+  function tryPlay(v){
+    if(v.paused && !v.ended){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  }
+
+  var io='IntersectionObserver' in window ? new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting) tryPlay(e.target); });
+  },{threshold:0.25}) : null;
+
+  function setup(v){
+    if(!seen.has(v)){
+      seen.add(v);
+      v.muted=true;
+      v.defaultMuted=true;
+      v.setAttribute('muted','');
+      v.setAttribute('playsinline','');
+      v.autoplay=true;
+      v.addEventListener('volumechange',function(){ var b=buttons.get(v); if(b) render(b,v); });
+      if(io) io.observe(v); else tryPlay(v);
+    }
+    var btn=buttons.get(v);
+    if(!btn){
+      btn=document.createElement('button');
+      btn.type='button';
+      btn.className='evk-sound-btn';
+      btn.addEventListener('click',function(e){
+        e.preventDefault(); e.stopPropagation();
+        var unmute=v.muted;
+        if(unmute){
+          // only one video plays sound at a time
+          document.querySelectorAll('video').forEach(function(o){ if(o!==v) o.muted=true; });
+        }
+        v.muted=!unmute;
+        if(unmute){ v.volume=1; tryPlay(v); }
+        render(btn,v);
+      });
+      buttons.set(v,btn);
+    }
+    var parent=v.parentElement;
+    if(parent && btn.parentElement!==parent){
+      if(getComputedStyle(parent).position==='static') parent.style.position='relative';
+      parent.appendChild(btn);
+    }
+    render(btn,v);
+  }
+
+  function scan(){
+    document.querySelectorAll('video').forEach(function(v){ if(isProjectVideo(v)) setup(v); });
+  }
+
+  var t;
+  function schedule(){ clearTimeout(t); t=setTimeout(scan,150); }
+
+  function start(){
+    scan();
+    // Framer re-renders the page after load, so keep watching for new or replaced videos
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+    window.addEventListener('load',schedule);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+<!-- End of video sound toggle -->
 </body>
 </html>
