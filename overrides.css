@@ -83,3 +83,6 @@
 
 /* Hide "Made in Framer" badge */
 #__framer-badge-container,.__framer-badge{display:none!important}
+
+/* Maison Marie Hotel: hide the background videos wherever they appear (overrides.js stops them playing) */
+video[src*="7OE4ijCwbFoV1S1tQ5V7DttBUM"],video[src*="1XPi2sZIq6p2du406aVXJy4q3ao"]{display:none!important}
