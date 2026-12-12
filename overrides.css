@@ -80,3 +80,6 @@
 
 /* Kalamantina: replace image */
 .framer-U8Gly img[src*="Jd2X33notjjWXuy5C1Jt0majXZk"]{content:url("/uploads/bed5e231-d06e-47f9-8cfd-f50780422e7a.png")}
+
+/* Hide "Made in Framer" badge */
+#__framer-badge-container,.__framer-badge{display:none!important}
